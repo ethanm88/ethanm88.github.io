@@ -29,6 +29,16 @@ latest_posts:
   @media (min-width: 576px) {
     .profile.float-right { margin-left: 2.5rem; }
   }
+  /* Award labels (Spotlight / Oral): static badges, not link-style buttons */
+  .publications .links a.award.btn {
+    background-color: #c62828;
+    border: 1px solid #c62828;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 999px;
+    pointer-events: none;
+    cursor: default;
+  }
 </style>
 
 Hello! I am an ML Ph.D. student at Georgia Tech, where I work on Natural Language Processing (NLP) and am advised by [Prof. Alan Ritter](http://aritter.github.io/). I am thankful to be supported by the [Microsoft Research Ph.D. Fellowship](https://www.microsoft.com/en-us/research/academic-program/microsoft-research-fellowship/fellows/).

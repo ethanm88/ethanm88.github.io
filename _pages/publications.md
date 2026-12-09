@@ -9,6 +9,19 @@ nav_order: 2
 
 <!-- _pages/publications.md -->
 
+<style>
+  /* Award labels (Spotlight / Oral): static badges, not link-style buttons */
+  .publications .links a.award.btn {
+    background-color: #c62828;
+    border: 1px solid #c62828;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 999px;
+    pointer-events: none;
+    cursor: default;
+  }
+</style>
+
 <!-- Bibsearch Feature -->
 
 {% include bib_search.liquid %}
