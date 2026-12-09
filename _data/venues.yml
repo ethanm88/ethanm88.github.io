@@ -1,0 +1,15 @@
+"ICML":
+  url: https://icml.cc/
+"ICLR":
+  url: https://iclr.cc/
+"NeurIPS":
+  url: https://neurips.cc/
+"ACL":
+  url: https://www.aclweb.org/
+"EMNLP":
+  url: https://www.aclweb.org/
+"EMNLP Demo":
+  url: https://www.aclweb.org/
+"arXiv":
+  url: https://arxiv.org/
+  color: "#b31b1b"

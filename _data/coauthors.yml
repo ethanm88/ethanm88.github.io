@@ -1,0 +1,60 @@
+# Coauthor homepages: author names in papers.bib matching these are linked automatically.
+"ritter":
+  - firstname: ["Alan", "A."]
+    url: http://aritter.github.io/
+"xu":
+  - firstname: ["Wei", "W."]
+    url: https://cocoxu.github.io/
+"chen":
+  - firstname: ["Yang", "Y."]
+    url: https://edchengg.github.io/
+"hays":
+  - firstname: ["James", "J."]
+    url: https://faculty.cc.gatech.edu/~hays/
+"das":
+  - firstname: ["Sauvik", "S."]
+    url: https://sauvikdas.com/
+"yang":
+  - firstname: ["Ruixin", "R."]
+    url: https://99starman.github.io/
+"james":
+  - firstname: ["Jim Thannikary", "J. T."]
+    url: https://jimjam.es/
+"santanam":
+  - firstname: ["Tejas", "T."]
+    url: https://sites.gatech.edu/tsantanam/
+"wang":
+  - firstname: ["Zhenduo", "Z."]
+    url: https://zhenduow.github.io/
+  - firstname: ["Tiffany", "T."]
+    url: https://www.tiffanywang.me/
+"le":
+  - firstname: ["Duong Minh", "D. M."]
+    url: https://duonglm38.github.io/
+"toyer":
+  - firstname: ["Sam", "S."]
+    url: https://www.qxcv.net/
+"watkins":
+  - firstname: ["Olivia", "O."]
+    url: https://aliengirlliv.github.io/oliviawatkins/
+"svegliato":
+  - firstname: ["Justin", "J."]
+    url: https://justinsvegliato.com/
+"bailey":
+  - firstname: ["Luke", "L."]
+    url: https://scholar.google.com/citations?user=rUr9LjMAAAAJ&hl=en
+"ong":
+  - firstname: ["Isaac", "I."]
+    url: https://isaacong.me/
+"elmaaroufi":
+  - firstname: ["Karim", "K."]
+    url: https://kael.tech.blog/
+"abbeel":
+  - firstname: ["Pieter", "P."]
+    url: https://people.eecs.berkeley.edu/~pabbeel/
+"darrell":
+  - firstname: ["Trevor", "T."]
+    url: https://people.eecs.berkeley.edu/~trevor/
+"russell":
+  - firstname: ["Stuart", "S."]
+    url: https://people.eecs.berkeley.edu/~russell/
