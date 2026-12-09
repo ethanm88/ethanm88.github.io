@@ -25,6 +25,12 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
+<style>
+  @media (min-width: 576px) {
+    .profile.float-right { margin-left: 2.5rem; }
+  }
+</style>
+
 Hello! I am an ML Ph.D. student at Georgia Tech, where I work on Natural Language Processing (NLP) and am advised by [Prof. Alan Ritter](http://aritter.github.io/). I am thankful to be supported by the [Microsoft Research Ph.D. Fellowship](https://www.microsoft.com/en-us/research/academic-program/microsoft-research-fellowship/fellows/).
 
 I am currently an intern in the [AI Learning and Interaction](https://www.microsoft.com/en-us/research/group/ai-interaction-and-learning/) group at Microsoft Research.
