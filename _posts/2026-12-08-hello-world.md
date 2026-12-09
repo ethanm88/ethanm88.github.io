@@ -1,7 +1,7 @@
 ---
 layout: post
 title: hello, world
-date: 2026-12-09 10:00:00
+date: 2026-12-08 12:00:00
 description: the first post on my new blog
 tags: meta
 categories: personal
