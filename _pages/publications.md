@@ -1,16 +1,33 @@
 ---
-layout: archive
-title: "Publications"
+layout: page
 permalink: /publications/
-author_profile: true
+title: publications
+description: "* denotes equal contribution. See also my <a href=\"https://scholar.google.com/citations?user=1SJ4uSgAAAAJ&hl=en\">Google Scholar</a>."
+nav: true
+nav_order: 2
 ---
 
-{% if author.googlescholar %}
-  You can also find my articles on <u><a href="{{author.googlescholar}}">my Google Scholar profile</a>.</u>
-{% endif %}
+<!-- _pages/publications.md -->
 
-{% include base_path %}
+<style>
+  /* Award labels (Spotlight / Oral): static badges, not link-style buttons */
+  .publications .links a.award.btn {
+    background-color: #c62828;
+    border: 1px solid #c62828;
+    color: #fff !important;
+    font-weight: 600;
+    border-radius: 999px;
+    pointer-events: none;
+    cursor: default;
+  }
+</style>
 
-{% for post in site.publications reversed %}
-  {% include archive-single.html %}
-{% endfor %}
+<!-- Bibsearch Feature -->
+
+{% include bib_search.liquid %}
+
+<div class="publications">
+
+{% bibliography %}
+
+</div>
