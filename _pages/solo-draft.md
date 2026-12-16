@@ -37,7 +37,7 @@ _styles: >
 <div class="solo-byline">
   <span class="authors"><b>Ethan Mendes</b>, Syrine Belakaria, Alan Ritter, Jennifer Neville, Jihoon Tack</span><br>
   Microsoft Research &middot; Georgia Institute of Technology<br>
-  Paper and code: coming soon &middot; ~8 min read
+  ~8 min read
 </div>
 
 <figure class="solo-fig">
