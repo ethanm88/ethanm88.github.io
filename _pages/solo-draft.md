@@ -46,7 +46,7 @@ _styles: >
 </figure>
 
 <div class="solo-tldr">
-  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but these environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised task with a verifiable reward that can be optimized with any standard on-policy RL algorithm.</p>
+  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but these environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised task with a verifiable reward that can be optimized with any standard on-policy RL algorithm. Training with SOLO leads to improved downstream task performance.</p>
 </div>
 
 ## The environment bottleneck
@@ -68,7 +68,7 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
   <figcaption><b>The SOLO task.</b> Some actions and observations in an offline trajectory are replaced. The policy reasons about the corrupted trajectory, labels every step as original or replaced, and is reinforced when all labels are correct.</figcaption>
 </figure>
 
-**Replacement detection.** Take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Keep $$p$$ and the final observation $$o_T$$ fixed. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Then, every position has a binary label: original or replaced. To solve the task, the policy has to check whether each action could have produced the observation that follows it, and whether each observation is consistent with what came before and after.
+**Replacement detection.** Our task is adapted from ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. Take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Keep $$p$$ and the final observation $$o_T$$ fixed. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Then, every position has a binary label: original or replaced. To solve the task, the policy has to check whether each action could have produced the observation that follows it, and whether each observation is consistent with what came before and after.
 
 **Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Because the labels are known by construction, the reward needs no environment and no LLM judge:
 
@@ -223,6 +223,8 @@ Training against such imperfect simulators can lead to reward hacking, where the
 In ongoing work, we explore whether SOLO can enable learning directly from real user interactions, bypassing the need to build or train against a user simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
 
 [^envcost]: Maxwell Zeff. [Silicon Valley bets big on 'environments' to train AI agents](https://techcrunch.com/2025/09/16/silicon-valley-bets-big-on-environments-to-train-ai-agents/). TechCrunch, 2025 (reporting The Information); Jean-Stanislas Denain and Chris Barber. [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs). Epoch AI, 2026.
+
+[^electra]: Kevin Clark, Minh-Thang Luong, Quoc V. Le, and Christopher D. Manning. [ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators](https://arxiv.org/abs/2003.10555). ICLR 2020.
 
 [^usersim]: See, e.g., Tarek Naous, Philippe Laban, Wei Xu, and Jennifer Neville. [Flipping the Dialogue: Training and Evaluating User Language Models](https://arxiv.org/abs/2510.06552). ICLR 2026; and humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
 
