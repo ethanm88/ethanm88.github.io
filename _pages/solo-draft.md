@@ -166,7 +166,7 @@ We also compared SOLO directly with online RL from the same base model on Sokoba
   <figcaption><b>SOLO vs. online RL on Sokoban.</b> SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction.</figcaption>
 </figure>
 
-We believe that this result is due to Sokoban's long-horizon nature (potentially $\ge 30$ steps), where reward is scarce, making online RL slow to improve from a weak initial policy.
+We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
 Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
 ### SOLO needs less supervision, and scales
