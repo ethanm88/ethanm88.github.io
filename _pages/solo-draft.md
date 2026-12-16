@@ -200,14 +200,14 @@ If SOLO teaches the policy how its actions play out, the policy should reach its
 
 On Sokoban, SOLO uses 46% fewer moves per game than the base model and 25&ndash;27% fewer than the BC baselines. On Terminal-Bench 2.1, SOLO uses 28% fewer steps than the base model, while BC and BC + WM more than double it (126% and 102% more steps).
 
-Failed episodes tend to run longer, so part of this gap comes from SOLO's higher success rate. But the BC baselines take *more* steps than the base model on Terminal-Bench 2.1 while solving *fewer* tasks: imitating the recorded trajectories leads to longer, less effective interactions, while SOLO learns to act more efficiently. The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that solving these tasks improves how the policy acts in the real environment.
+Failed episodes tend to run longer, so part of this gap comes from SOLO's higher success rate. But the BC baselines take *more* steps than the untrained model on Terminal-Bench 2.1 while solving *fewer* tasks: imitating the recorded trajectories leads to longer, less effective interactions, while SOLO learns to act more efficiently. The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
 
 
 ## Discussion
 
 ### Other self-supervised objectives
 
-Replacement detection isn't the only task you can build from a trajectory. We tried two others on Sokoban. In *jigsaw*, we shuffle the actions and observations and the policy has to put them back in their original order. In *next observation prediction*, the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
+The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
 
 <table class="solo-table" style="max-width:440px;margin-left:auto;margin-right:auto;">
   <thead>
@@ -237,15 +237,15 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 
 [^rlrazor]: Idan Shenfeld, Jyothish Pari, and Pulkit Agrawal. [RL's Razor: Why Online Reinforcement Learning Forgets Less](https://arxiv.org/abs/2509.04259). ICLR 2026.
 
-[^usersim]: See, e.g., Tarek Naous, Philippe Laban, Wei Xu, and Jennifer Neville. [Flipping the Dialogue: Training and Evaluating User Language Models](https://arxiv.org/abs/2510.06552). ICLR 2026; and humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
+[^usersim]: See, e.g., humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
 
 [^simgap]: Shuhaib Mehri, Philippe Laban, Sumuk Shashidhar, Marwa Abdulhai, Sergey Levine, Michel Galley, and Dilek Hakkani-Tür. [Measuring and Mitigating the Distributional Gap Between Real and Simulated User Behaviors](https://arxiv.org/abs/2605.07847). NeurIPS 2026; and Xuhui Zhou, Weiwei Sun, Qianou Ma, Yiqing Xie, Jiarui Liu, Weihua Du, Sean Welleck, Yiming Yang, Graham Neubig, Sherry Tongshuang Wu, and Maarten Sap. [Mind the Sim2Real Gap in User Simulation for Agentic Tasks](https://arxiv.org/abs/2603.11245). COLM 2026.
 
 ## Takeaways
 
-- **Environments are not the only way to do on-policy RL for agents.** Recorded trajectories, turned into self-supervised tasks, give a verifiable reward without building or running an environment.
-- **Reasoning about dynamics generalizes better than imitation.** SOLO's largest gains are on harder tasks, new tasks, and new environments, exactly where behavior cloning breaks.
-- **It composes with online RL.** When an environment exists, SOLO is a stronger starting point, and in some settings it gets there faster than online RL alone.
+- **SOLO can overcome the environment bottleneck.** Turning recording trajectories into self-supervised tasks provides a verifiable reward for policy improvement without building or running an environment.
+- **Reasoning about dynamics generalizes better than imitation.** We find SOLO's largest gains are on harder tasks, new tasks, and new environments, exactly where behavior cloning breaks.
+- **SOLO composes with online RL.** When an environment exists, SOLO can serve as a strong initialization for online RL, and in some settings (especially those with longer horizons and sparse rewards) can potentially learn more efficiently than online RL alone.
 
 ## Citation
 
@@ -257,5 +257,3 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
   year   = {2026}
 }
 ```
-
-*Work done during an internship at Microsoft Research.*
