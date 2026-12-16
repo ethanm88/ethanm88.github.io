@@ -109,14 +109,14 @@ On Sokoban, training puzzles have one or two boxes, and we test on puzzles with 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>SOLO generalizes to harder tasks.</b> pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder. On the terminal benchmarks, both BC baselines end up <em>below</em> the untrained model.</figcaption>
+  <figcaption><b>SOLO generalizes to harder tasks.</b> pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder.</figcaption>
 </figure>
 
-SOLO is best at every difficulty level. On Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. On Terminal-Bench Lite, SOLO reaches 34.6% pass@1, compared with 26.4% for the base model and 9.1% for BC. Imitating the recorded trajectories does not transfer to harder tasks; learning to reason about them does.
+We find that SOLO performs better than BC variants at every difficulty level. In fact on Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. This result indicates that through SOLO training the agent learns generalizable reasoning about environment dynamics and task structure.
 
 ### It transfers to new tasks and new environments
 
-To test a new task in the same environment, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page instead of making a purchase. To test a new environment, we evaluate the WebShop-trained models on Terminal-Bench Lite.
+To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built a goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
 
 <table class="solo-table">
   <thead>
@@ -130,13 +130,13 @@ To test a new task in the same environment, we built goal-conditioned WebShop na
     <tr class="ours"><td>SOLO</td><td>40.5</td><td>66.8</td><td>28.7</td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">BC fits the training task but breaks elsewhere.</b> SOLO is the only method that improves on both out-of-distribution evaluations.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">The BC policy fits the training task but is brittle elsewhere.</b> SOLO is the only method that improves on both out-of-distribution evaluations.</p>
 
-The BC baselines fit the shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests it is learning how the environment works, not just copying the policy that generated the data.
+Unsurprisingly, the BC baselines fit the simple shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests that SOLO learns how the environment works, rather than merely imitating the recorded trajectories.
 
 ### It learns new domains without forgetting
 
-Because SOLO is on-policy, it should forget less than supervised fine-tuning. To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
+Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
 
 <figure class="solo-fig narrow">
   <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
@@ -232,6 +232,8 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 [^envcost]: Maxwell Zeff. [Silicon Valley bets big on 'environments' to train AI agents](https://techcrunch.com/2025/09/16/silicon-valley-bets-big-on-environments-to-train-ai-agents/). TechCrunch, 2025 (reporting The Information); Jean-Stanislas Denain and Chris Barber. [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs). Epoch AI, 2026.
 
 [^electra]: Kevin Clark, Minh-Thang Luong, Quoc V. Le, and Christopher D. Manning. [ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators](https://arxiv.org/abs/2003.10555). ICLR 2020.
+
+[^rlrazor]: Idan Shenfeld, Jyothish Pari, and Pulkit Agrawal. [RL's Razor: Why Online Reinforcement Learning Forgets Less](https://arxiv.org/abs/2509.04259). ICLR 2026.
 
 [^usersim]: See, e.g., Tarek Naous, Philippe Laban, Wei Xu, and Jennifer Neville. [Flipping the Dialogue: Training and Evaluating User Language Models](https://arxiv.org/abs/2510.06552). ICLR 2026; and humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
 
