@@ -86,20 +86,20 @@ A few properties follow from this design:
 
 ## Setup
 
-We test SOLO in three domains. In each one, we train only on a fixed set of offline trajectories, and the source of those trajectories differs across domains. We then evaluate the trained agent separately on held-out tasks.
+We test SOLO in three domains whose offline trajectories come from varying sources:
 
 <table class="solo-table" style="margin-bottom:1.5rem;">
   <thead>
     <tr><th>Domain</th><th>Training data (offline trajectories)</th><th>Evaluation</th></tr>
   </thead>
   <tbody>
-    <tr><td><b>Web navigation</b></td><td>Human demonstrations on WebShop</td><td>WebShop shopping and navigation tasks</td></tr>
-    <tr><td><b>Sokoban</b></td><td>Kimi K2.6 solving 1&ndash;2 box puzzles</td><td>Unseen puzzles with 1&ndash;5 boxes</td></tr>
+    <tr><td><b>Web navigation</b></td><td>Human demonstrations</td><td>Web shopping and navigation tasks</td></tr>
+    <tr><td><b>Sokoban</b></td><td>Kimi K2.6</td><td>Harder unseen puzzles</td></tr>
     <tr><td><b>Terminal tasks</b></td><td>OpenAI o3 (reasoning hidden) and DeepSeek-V3.2</td><td>Terminal-Bench Lite and Terminal-Bench 2.1</td></tr>
   </tbody>
 </table>
 
-We compare against two offline baselines trained on the same trajectories: behavior cloning (BC), and BC with an auxiliary world-modeling objective (BC + WM). Unless noted, the base model is Qwen-3.5-9B.
+We compare against two offline baselines trained on the same trajectories: behavior cloning (BC), and BC with an auxiliary world-modeling objective (BC + WM). Unless noted, we train Qwen-3.5-9B with reasoning enabled.
 
 ## Results
 
@@ -109,7 +109,7 @@ On Sokoban, training puzzles have one or two boxes, and we test on puzzles with 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>Figure 1. SOLO's lead grows with difficulty.</b> Pass@1 of Qwen-3.5-9B after each kind of training. On Sokoban, the gap between SOLO and BC widens as puzzles get harder. On the terminal benchmarks, both BC baselines end up <em>below</em> the untrained model.</figcaption>
+  <figcaption><b>Figure 1. SOLO generalizes to harder tasks.</b> Pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder. On the terminal benchmarks, both BC baselines end up <em>below</em> the untrained model.</figcaption>
 </figure>
 
 SOLO is best at every difficulty level. On Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. On Terminal-Bench Lite, SOLO reaches 34.6% pass@1, compared with 26.4% for the base model and 9.1% for BC. Imitating the recorded trajectories does not transfer to harder tasks; learning to reason about them does.
