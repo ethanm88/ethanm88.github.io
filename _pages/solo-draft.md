@@ -70,7 +70,7 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
 
 **Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has reason about how actions play out in the environment.
 
-**Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, the reward needs no environment and no LLM judge:
+**Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, the computing the reward requires neither access to the environment and nor an LLM judge:
 
 $$
 r_{\text{SSL}}(\hat{\mathbf{y}}, \mathbf{y}) = \mathbb{1}[\hat{\mathbf{y}} = \mathbf{y}].
@@ -81,16 +81,23 @@ Any on-policy RL algorithm can be used to optimize this reward.
 A few properties follow from this design:
 
 - **No teacher reasoning needed.** SOLO uses only actions and observations, so trajectories from humans or from proprietary models that hide their reasoning work as-is.
-- **Single-step training.** Each task is one response over text, so there are no long multi-step rollouts to run. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
+- **Single-step training.** Each task requires only a single textual response, so there no long multi-step rollouts are required during training. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
 - **No extra data generation.** Replacements come from the trajectory itself, without additional LLM-generation, prompt-engineering, or filtering pipeline.
 
 ## Setup
 
-We evaluate on three benchmarks with very different offline data:
+We test SOLO in three domains. In each one, we train only on a fixed set of offline trajectories, and the source of those trajectories differs across domains. We then evaluate the trained agent separately on held-out tasks.
 
-- **WebShop** (web shopping): human demonstrations.
-- **Sokoban** (long-horizon planning puzzles): trajectories from Kimi K2.6.
-- **Terminal tasks** (Terminal-Bench Lite and 2.1): a mix of OpenAI o3, which hides its reasoning, and DeepSeek-V3.2.
+<table class="solo-table" style="margin-bottom:1.5rem;">
+  <thead>
+    <tr><th>Domain</th><th>Training data (offline trajectories)</th><th>Evaluation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Web navigation</b></td><td>Human demonstrations on WebShop</td><td>WebShop shopping and navigation tasks</td></tr>
+    <tr><td><b>Sokoban</b></td><td>Kimi K2.6 solving 1&ndash;2 box puzzles</td><td>Unseen puzzles with 1&ndash;5 boxes</td></tr>
+    <tr><td><b>Terminal tasks</b></td><td>OpenAI o3 (reasoning hidden) and DeepSeek-V3.2</td><td>Terminal-Bench Lite and Terminal-Bench 2.1</td></tr>
+  </tbody>
+</table>
 
 We compare against two offline baselines trained on the same trajectories: behavior cloning (BC), and BC with an auxiliary world-modeling objective (BC + WM). Unless noted, the base model is Qwen-3.5-9B.
 
