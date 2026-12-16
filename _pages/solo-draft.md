@@ -171,7 +171,7 @@ Additionally, each online RL rollout on Sokoban takes up to 32 steps and an orde
 
 ### SOLO needs less supervision, and scales
 
-SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban. Adding failed WebShop trajectories to the training data improves SOLO (shopping pass@1 from 36.3% to 40.5%), while it hurts BC.
+SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban.
 
 We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5:
 
@@ -187,7 +187,7 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
     <tr class="ours"><td>&nbsp;&nbsp;+ SOLO</td><td>15.5 <span class="sub">(+2.5)</span></td><td>24.4 <span class="sub">(+4.5)</span></td><td>28.1 <span class="sub">(+5.6)</span></td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">The gain does not shrink with a stronger starting model.</b> Qwen-3.5-27B gains +4.9 points in pass@1, comparable to Qwen-3.5-9B (22.7% &rarr; 27.4%, +4.7). The gain also carries over to gpt-oss-20B, a mixture-of-experts model from a different family that starts much lower.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's improvements scale to larger models and different model families.</b> Qwen-3.5-27B gains +4.9 points in pass@1, comparable to Qwen-3.5-9B (22.7% &rarr; 27.4%, +4.7). The gain also carries over to gpt-oss-20B, a mixture-of-experts model from a different family that starts much lower.</p>
 
 ### Evidence that SOLO learns how the environment works
 
