@@ -140,10 +140,10 @@ Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^r
 
 <figure class="solo-fig narrow">
   <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
-  <figcaption><b>Learning a second domain.</b> Continuing with SOLO moves right (better WebShop) while staying high (keeps terminal skills). Continuing with BC also moves right, but drops terminal pass@1 to 1.5%.</figcaption>
+  <figcaption><b>Learning a second domain.</b> Continuing training with SOLO improves web shopping performance while remaining performant on the terminal environment. Continuing with BC also improves web shopping performance, but sacrifices performance on the terminal environment.</figcaption>
 </figure>
 
-With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This points to training one model on new domains in sequence, rather than training per-domain models and merging them afterwards.
+With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
 ### It is a better starting point for online RL
 
@@ -151,27 +151,29 @@ Sometimes a verifiable environment *is* available. In that case SOLO can act as 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/rl_init.png" alt="Bar charts of accuracy before and after online RL for each starting model on WebShop and Sokoban evaluations.">
-  <figcaption><b>Online RL amplifies what SOLO learned.</b> Light bars are before online RL, dark bars after; shaded panels mark the task used for online RL. SOLO + RL is best on five of six evaluations and close on the sixth.</figcaption>
+  <figcaption><b>Online RL amplifies what SOLO learned.</b> SOLO + RL is best on five of six evaluations and close on the sixth.</figcaption>
 </figure>
 
-On Sokoban, SOLO + RL beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL does not recover what BC lost out of distribution: BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
+On Sokoban, SOLO + RL beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
+Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
 
 ### SOLO can learn faster than online RL
 
-We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and is rewarded for winning; SOLO only solves puzzles built from recorded trajectories.
+We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories.
 
 <figure class="solo-fig narrow">
   <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
   <figcaption><b>SOLO vs. online RL on Sokoban.</b> SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction.</figcaption>
 </figure>
 
-We see two reasons. Online RL struggles when the reward is sparse, since a weak initial policy rarely wins, while SOLO's tasks are verifiable and easier to climb. And each online RL rollout on Sokoban takes up to 32 steps, while each SOLO task is a single step.
+We believe that this result is due to Sokoban's long-horizon nature (potentially $\ge 30$ steps), where reward is scarce, making online RL slow to improve from a weak initial policy.
+Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
 ### SOLO needs less supervision, and scales
 
 SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban. Adding failed WebShop trajectories to the training data improves SOLO (shopping pass@1 from 36.3% to 40.5%), while it hurts BC.
 
-The gains also hold for a bigger model and for a different model family on Terminal-Bench 2.1, at every $$k$$:
+We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5:
 
 <table class="solo-table">
   <thead>
