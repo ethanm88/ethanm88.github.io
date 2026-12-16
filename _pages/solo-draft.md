@@ -42,11 +42,11 @@ _styles: >
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/solo_title.gif" alt="SOLO replaces some actions and observations in an offline trajectory, asks the policy to reason about which steps were replaced, and rewards it when every prediction is right. Below, SOLO's gains on hard Sokoban puzzles, on Terminal-Bench 2.1 pass@3 across model sizes and families, and its speed relative to online RL.">
-  <figcaption><b>SOLO learns on-policy rollouts from only offline trajectories.</b> Top: we corrupt an offline trajectory by swapping in plausible actions or observations, and the policy is rewarded for flagging every replacement in a single response. Bottom: SOLO generalizes to much harder Sokoban puzzles than behavior cloning (BC), improves Terminal-Bench 2.1 performance across model sizes and families, and reaches online RL's final accuracy 2.1&times; faster <b>without environment interaction.</b></figcaption>
+  <figcaption><b>SOLO learns on-policy rollouts from only offline trajectories.</b> Top: we corrupt an offline trajectory by swapping in plausible actions or observations, and the policy is rewarded for flagging every replacement in a single response. Bottom: SOLO generalizes to much harder Sokoban puzzles than behavior cloning (BC), improves Terminal-Bench 2.1 performance across model sizes and families, and reaches online RL's final accuracy 2.1&times; faster using only offline trajectories.</figcaption>
 </figure>
 
 <div class="solo-tldr">
-  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised puzzle (find the steps that were replaced), so the reward is verifiable, failed trajectories are still useful, and it can be integrated into standard single-step RL pipelines.</p>
+  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but these environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised task with a verifiable reward that can be optimized with any standard on-policy RL algorithm.</p>
 </div>
 
 ## The environment bottleneck
