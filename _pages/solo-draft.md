@@ -109,7 +109,7 @@ On Sokoban, training puzzles have one or two boxes, and we test on puzzles with 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>SOLO generalizes to harder tasks.</b> Pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder. On the terminal benchmarks, both BC baselines end up <em>below</em> the untrained model.</figcaption>
+  <figcaption><b>SOLO generalizes to harder tasks.</b> pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder. On the terminal benchmarks, both BC baselines end up <em>below</em> the untrained model.</figcaption>
 </figure>
 
 SOLO is best at every difficulty level. On Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. On Terminal-Bench Lite, SOLO reaches 34.6% pass@1, compared with 26.4% for the base model and 9.1% for BC. Imitating the recorded trajectories does not transfer to harder tasks; learning to reason about them does.
