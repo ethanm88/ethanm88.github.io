@@ -21,7 +21,6 @@ _styles: >
   figure.solo-fig img { width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; border-radius: 4px; }
   figure.solo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
   figure.solo-pair .panel-label { text-align: center; font-family: Palatino, "Palatino Linotype", "Book Antiqua", serif; font-size: 1rem; color: var(--global-text-color); }
-  figure.solo-pair figcaption { grid-column: 1 / -1; }
   figure.solo-pair img { aspect-ratio: 838 / 538; object-fit: contain; object-position: bottom; }
   @media (max-width: 600px) { figure.solo-pair { grid-template-columns: 1fr; } }
   figure.solo-fig figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--global-text-color-light); margin-top: 0.75rem; }
@@ -150,7 +149,6 @@ Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^r
     <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
     <div class="panel-label">(b) SOLO vs. online RL on Sokoban</div>
   </div>
-  <figcaption><b>SOLO learns new domains without forgetting, and can learn faster than online RL.</b></figcaption>
 </figure>
 
 With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
