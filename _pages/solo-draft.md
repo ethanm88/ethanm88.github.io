@@ -68,20 +68,20 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
   <figcaption><b>The SOLO task.</b> Some actions and observations in an offline trajectory are replaced. The policy reasons about the corrupted trajectory, labels every step as original or replaced, and is reinforced when all labels are correct.</figcaption>
 </figure>
 
-**Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has reason about how actions play out in the environment.
+**Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has to reason about how actions play out in the environment.
 
-**Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, the computing the reward requires neither access to the environment and nor an LLM judge:
+**Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires neither access to the environment nor an LLM judge:
 
 $$
 r_{\text{SSL}}(\hat{\mathbf{y}}, \mathbf{y}) = \mathbb{1}[\hat{\mathbf{y}} = \mathbf{y}].
 $$
 
-Any on-policy RL algorithm can be used to optimize this reward.
+In practice, we also add a small format reward in some domains. Any on-policy RL algorithm can be used to optimize this reward.
 
 A few properties follow from this design:
 
 - **No teacher reasoning needed.** SOLO uses only actions and observations, so trajectories from humans or from proprietary models that hide their reasoning work as-is.
-- **Single-step training.** Each task requires only a single textual response, so there no long multi-step rollouts are required during training. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
+- **Single-step training.** Each task requires only a single textual response, so no long multi-step rollouts are required during training. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
 - **No extra data generation.** Replacements come from the trajectory itself, without additional LLM-generation, prompt-engineering, or filtering pipeline.
 
 ## Setup
@@ -116,7 +116,7 @@ We find that SOLO performs better than BC variants at every difficulty level. In
 
 ### It transfers to new tasks and new environments
 
-To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built a goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
+To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
 
 <table class="solo-table">
   <thead>
@@ -171,7 +171,7 @@ Additionally, each online RL rollout on Sokoban takes up to 32 steps and an orde
 
 ### SOLO needs less supervision, and scales
 
-SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban.
+SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
 
 We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5:
 
@@ -221,7 +221,9 @@ The ELECTRA-inspired replacement detection task we use for SOLO is one of a fami
 </table>
 <p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Choice of self-supervised task.</b> All three tasks are built from the same Sokoban trajectories and evaluated on easy puzzles (1&ndash;2 boxes).</p>
 
-Replacement detection worked best by a wide margin. More broadly, SOLO opens up a large space of objectives. Any task that can be built from a trajectory and checked automatically can be trained with on-policy RL in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
+Replacement detection worked best by a wide margin. It is also easier to verify across domains. Next observation prediction needs the predicted observation to match exactly, which is feasible for Sokoban boards but not for long terminal outputs, where an LLM would have to judge partial correctness. Replacement detection only needs a label for each step, which can be checked exactly in any domain.
+
+More broadly, SOLO opens up a large space of objectives. Any task that can be built from a trajectory and checked automatically can be trained with on-policy RL in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
 
 ### Looking forward: SOLO to directly learn from human interactions
 
@@ -243,7 +245,7 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 
 ## Takeaways
 
-- **SOLO can overcome the environment bottleneck.** Turning recording trajectories into self-supervised tasks provides a verifiable reward for policy improvement without building or running an environment.
+- **SOLO can overcome the environment bottleneck.** Turning recorded trajectories into self-supervised tasks provides a verifiable reward for policy improvement without building or running an environment.
 - **Reasoning about dynamics generalizes better than imitation.** We find SOLO's largest gains are on harder tasks, new tasks, and new environments, exactly where behavior cloning breaks.
 - **SOLO composes with online RL.** When an environment exists, SOLO can serve as a strong initialization for online RL, and in some settings (especially those with longer horizons and sparse rewards) can potentially learn more efficiently than online RL alone.
 
