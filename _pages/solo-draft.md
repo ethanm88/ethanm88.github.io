@@ -243,12 +243,6 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 
 [^simgap]: Shuhaib Mehri, Philippe Laban, Sumuk Shashidhar, Marwa Abdulhai, Sergey Levine, Michel Galley, and Dilek Hakkani-Tür. [Measuring and Mitigating the Distributional Gap Between Real and Simulated User Behaviors](https://arxiv.org/abs/2605.07847). NeurIPS 2026; and Xuhui Zhou, Weiwei Sun, Qianou Ma, Yiqing Xie, Jiarui Liu, Weihua Du, Sean Welleck, Yiming Yang, Graham Neubig, Sherry Tongshuang Wu, and Maarten Sap. [Mind the Sim2Real Gap in User Simulation for Agentic Tasks](https://arxiv.org/abs/2603.11245). COLM 2026.
 
-## Takeaways
-
-- **SOLO can overcome the environment bottleneck.** Turning recorded trajectories into self-supervised tasks provides a verifiable reward for policy improvement without building or running an environment.
-- **Reasoning about dynamics generalizes better than imitation.** We find SOLO's largest gains are on harder tasks, new tasks, and new environments, exactly where behavior cloning breaks.
-- **SOLO composes with online RL.** When an environment exists, SOLO can serve as a strong initialization for online RL, and in some settings (especially those with longer horizons and sparse rewards) can potentially learn more efficiently than online RL alone.
-
 ## Citation
 
 ```bibtex
