@@ -19,8 +19,9 @@ _styles: >
   .solo-tldr p { margin: 0; }
   figure.solo-fig { margin: 2rem 0 2.25rem; }
   figure.solo-fig img { width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; border-radius: 4px; }
-  figure.solo-fig.narrow img { max-width: 520px; }
-  figure.solo-fig.medium img { max-width: 720px; }
+  figure.solo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  figure.solo-pair img { aspect-ratio: 838 / 538; object-fit: contain; object-position: bottom; }
+  @media (max-width: 600px) { figure.solo-pair { grid-template-columns: 1fr; } }
   figure.solo-fig figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--global-text-color-light); margin-top: 0.75rem; }
   figure.solo-fig figcaption b { color: var(--global-text-color); }
   table.solo-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
@@ -37,12 +38,12 @@ _styles: >
 <div class="solo-byline">
   <span class="authors"><b>Ethan Mendes</b>, Syrine Belakaria, Alan Ritter, Jennifer Neville, Jihoon Tack</span><br>
   Microsoft Research &middot; Georgia Institute of Technology<br>
-  ~11 min read
+  ~10 min read
 </div>
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/solo_title.gif" alt="SOLO replaces some actions and observations in an offline trajectory, asks the policy to reason about which steps were replaced, and rewards it when every prediction is right. Below, SOLO's gains on hard Sokoban puzzles, on Terminal-Bench 2.1 pass@3 across model sizes and families, and its speed relative to online RL.">
-  <figcaption><b>SOLO learns on-policy rollouts from only offline trajectories.</b> Top: we corrupt an offline trajectory by swapping in plausible actions or observations, and the policy is rewarded for flagging every replacement in a single response. Bottom: SOLO generalizes to much harder Sokoban puzzles than behavior cloning (BC), improves Terminal-Bench 2.1 performance across model sizes and families, and reaches online RL's final accuracy 2.1&times; faster using only offline trajectories.</figcaption>
+  <figcaption><b>SOLO learns on-policy from only offline trajectories.</b></figcaption>
 </figure>
 
 <div class="solo-tldr">
@@ -65,7 +66,7 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/method.png" alt="SOLO method: an offline trajectory is corrupted by replacing some actions and observations; the policy reasons about the corrupted trajectory, labels each step as original or replaced, and is rewarded when every prediction is correct.">
-  <figcaption><b>The SOLO task.</b> Some actions and observations in an offline trajectory are replaced. The policy reasons about the corrupted trajectory, labels every step as original or replaced, and is reinforced when all labels are correct.</figcaption>
+  <figcaption><b>The SOLO task.</b></figcaption>
 </figure>
 
 **Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has to reason about how actions play out in the environment.
@@ -109,7 +110,7 @@ On Sokoban, training puzzles have one or two boxes, and we test on puzzles with 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>SOLO generalizes to harder tasks.</b> pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder.</figcaption>
+  <figcaption><b>SOLO generalizes to harder tasks</b> (pass@1, Qwen-3.5-9B).</figcaption>
 </figure>
 
 We find that SOLO performs better than BC variants at every difficulty level. In fact on Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. This result indicates that through SOLO training the agent learns generalizable reasoning about environment dynamics and task structure.
@@ -130,7 +131,7 @@ To further show SOLO's generalization capabilities, we test trained models on tw
     <tr class="ours"><td>SOLO</td><td>40.5</td><td>66.8</td><td>28.7</td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">The BC policy fits the training task but is brittle elsewhere.</b> SOLO is the only method that improves on both out-of-distribution evaluations.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO is the only method that improves on both the new task and the new environment.</b></p>
 
 Unsurprisingly, the BC baselines fit the simple shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests that SOLO learns how the environment works, rather than merely imitating the recorded trajectories.
 
@@ -138,12 +139,25 @@ Unsurprisingly, the BC baselines fit the simple shopping task better, but BC dro
 
 Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
 
-<figure class="solo-fig narrow">
-  <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
-  <figcaption><b>Learning a second domain.</b> Continuing training with SOLO improves web shopping performance while remaining performant on the terminal environment. Continuing with BC also improves web shopping performance, but sacrifices performance on the terminal environment.</figcaption>
+<figure class="solo-fig solo-pair">
+  <div>
+    <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
+    <figcaption><b>SOLO learns a second domain without forgetting the first.</b></figcaption>
+  </div>
+  <div>
+    <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
+    <figcaption><b>SOLO learns faster than online RL on Sokoban.</b></figcaption>
+  </div>
 </figure>
 
 With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
+
+### SOLO can learn faster than online RL
+
+We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (shown above).
+
+We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
+Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
 ### It is a better starting point for online RL
 
@@ -151,29 +165,17 @@ Sometimes a verifiable environment *is* available. In that case SOLO can act as 
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/rl_init.png" alt="Bar charts of accuracy before and after online RL for each starting model on WebShop and Sokoban evaluations.">
-  <figcaption><b>Online RL amplifies what SOLO learned.</b> SOLO + RL is best on five of six evaluations and close on the sixth.</figcaption>
+  <figcaption><b>Online RL amplifies what SOLO learned.</b></figcaption>
 </figure>
 
-On Sokoban, SOLO + RL beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
+SOLO + RL is best on five of six evaluations and close on the sixth. On Sokoban, it beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
 Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
-
-### SOLO can learn faster than online RL
-
-We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories.
-
-<figure class="solo-fig narrow">
-  <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
-  <figcaption><b>SOLO vs. online RL on Sokoban.</b> SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction.</figcaption>
-</figure>
-
-We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
-Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
 ### SOLO needs less supervision, and scales
 
 SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
 
-We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5:
+We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5. The 27B gain at pass@1 (+4.9) is comparable to that of Qwen-3.5-9B (+4.7):
 
 <table class="solo-table">
   <thead>
@@ -187,15 +189,15 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
     <tr class="ours"><td>&nbsp;&nbsp;+ SOLO</td><td>15.5 <span class="sub">(+2.5)</span></td><td>24.4 <span class="sub">(+4.5)</span></td><td>28.1 <span class="sub">(+5.6)</span></td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's improvements scale to larger models and different model families.</b> Qwen-3.5-27B gains +4.9 points in pass@1, comparable to Qwen-3.5-9B (22.7% &rarr; 27.4%, +4.7). The gain also carries over to gpt-oss-20B, a mixture-of-experts model from a different family that starts much lower.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's gains hold for a larger model and a different model family.</b></p>
 
 ### Evidence that SOLO learns how the environment works
 
 If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
 
-<figure class="solo-fig medium">
+<figure class="solo-fig">
   <img src="/assets/blog/solo/turns.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
-  <figcaption><b>SOLO solves tasks in fewer steps.</b> Mean moves per Sokoban game and steps per Terminal-Bench 2.1 task.</figcaption>
+  <figcaption><b>SOLO solves tasks in fewer steps.</b></figcaption>
 </figure>
 
 On Sokoban, SOLO uses 46% fewer moves per game than the base model and 25&ndash;27% fewer than the BC baselines. On Terminal-Bench 2.1, SOLO uses 28% fewer steps than the base model, while BC and BC + WM more than double it (126% and 102% more steps).
@@ -209,7 +211,7 @@ Failed episodes tend to run longer, so part of this gap comes from SOLO's higher
 
 The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
 
-<table class="solo-table" style="max-width:440px;margin-left:auto;margin-right:auto;">
+<table class="solo-table">
   <thead>
     <tr><th>Self-supervised task</th><th>Easy Sokoban accuracy (%)</th></tr>
   </thead>
@@ -219,7 +221,7 @@ The ELECTRA-inspired replacement detection task we use for SOLO is one of a fami
     <tr class="ours"><td>Replacement detection (SOLO)</td><td>89.3</td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Choice of self-supervised task.</b> All three tasks are built from the same Sokoban trajectories and evaluated on easy puzzles (1&ndash;2 boxes).</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Replacement detection works best</b> on easy Sokoban puzzles (1&ndash;2 boxes).</p>
 
 Replacement detection worked best by a wide margin. It is also easier to verify across domains. Next observation prediction needs the predicted observation to match exactly, which is feasible for Sokoban boards but not for long terminal outputs, where an LLM would have to judge partial correctness. Replacement detection only needs a label for each step, which can be checked exactly in any domain.
 
