@@ -202,7 +202,7 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
 
 On Sokoban, SOLO uses 46% fewer moves per game than the base model and 25&ndash;27% fewer than the BC baselines. On Terminal-Bench 2.1, SOLO uses 28% fewer steps than the base model, while BC and BC + WM more than double it (126% and 102% more steps).
 
-Failed episodes tend to run longer, so part of this gap comes from SOLO's higher success rate. But the BC baselines take *more* steps than the untrained model on Terminal-Bench 2.1 while solving *fewer* tasks: imitating the recorded trajectories leads to longer, less effective interactions, while SOLO learns to act more efficiently. The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
+The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
 
 
 ## Discussion
