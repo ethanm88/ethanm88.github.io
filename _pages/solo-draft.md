@@ -13,7 +13,10 @@ related_posts: false
 toc:
   sidebar: false
 _styles: >
-  .post h2 { font-weight: 700; }
+  .post h2 { font-weight: 700; margin-top: 2.25rem; }
+  .post strong { font-weight: 700; }
+  .post p.lead-in { margin-top: 1.6rem; }
+  .post h2 + p.lead-in { margin-top: 0; }
   .solo-byline { color: var(--global-text-color-light); margin-bottom: 1.75rem; line-height: 1.6; }
   .solo-byline .authors { color: var(--global-text-color); }
   .solo-tldr { border-left: 3px solid var(--global-theme-color); padding: 0.25rem 0 0.25rem 1rem; margin: 1.75rem 0 2rem; }
@@ -72,8 +75,10 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
 </figure>
 
 **Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has to reason about how actions play out in the environment.
+{: .lead-in}
 
 **Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires neither access to the environment nor an LLM judge:
+{: .lead-in}
 
 $$
 r_{\text{SSL}}(\hat{\mathbf{y}}, \mathbf{y}) = \mathbb{1}[\hat{\mathbf{y}} = \mathbf{y}].
@@ -107,15 +112,17 @@ We compare against two offline baselines trained on the same trajectories: behav
 ## Results
 
 **SOLO generalizes to harder tasks.** On Sokoban, training puzzles have one or two boxes, and we test on puzzles with up to five. On the terminal benchmarks, we group tasks by their official difficulty labels.
+{: .lead-in}
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>SOLO generalizes to harder tasks.</b> It has the highest pass@1 at every difficulty level on all three benchmarks (Qwen-3.5-9B).</figcaption>
+  <figcaption><b>SOLO leads at every difficulty level.</b> pass@1 of Qwen-3.5-9B after each kind of training.</figcaption>
 </figure>
 
 We find that SOLO performs better than BC variants at every difficulty level. In fact on Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. This result indicates that through SOLO training the agent learns generalizable reasoning about environment dynamics and task structure.
 
 **SOLO transfers to new tasks and new environments.** To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
+{: .lead-in}
 
 <table class="solo-table">
   <thead>
@@ -134,6 +141,7 @@ We find that SOLO performs better than BC variants at every difficulty level. In
 Unsurprisingly, the BC baselines fit the simple shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests that SOLO learns how the environment works, rather than merely imitating the recorded trajectories.
 
 **SOLO learns new domains without forgetting.** Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
+{: .lead-in}
 
 <figure class="solo-fig solo-pair">
   <div>
@@ -149,11 +157,13 @@ Unsurprisingly, the BC baselines fit the simple shopping task better, but BC dro
 With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
 **SOLO can learn faster than online RL.** We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
+{: .lead-in}
 
 We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
 Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
 **SOLO is a better starting point for online RL.** Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
+{: .lead-in}
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/rl_init.png" alt="Bar charts of accuracy before and after online RL for each starting model on WebShop and Sokoban evaluations.">
@@ -164,6 +174,7 @@ SOLO + RL is best on five of six evaluations and close on the sixth. On Sokoban,
 Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
 
 **SOLO needs less supervision, and scales.** SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
+{: .lead-in}
 
 We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5. The 27B gain at pass@1 (+4.9) is comparable to that of Qwen-3.5-9B (+4.7):
 
@@ -182,6 +193,7 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
 <p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's gains hold for a larger model and a different model family.</b> Parentheses show the gain over the base model in points.</p>
 
 **Evidence that SOLO learns how the environment works.** If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
+{: .lead-in}
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/turns.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
@@ -195,9 +207,8 @@ Failed episodes tend to run longer, so part of this gap comes from SOLO's higher
 
 ## Discussion
 
-### Other self-supervised objectives
-
-The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
+**Other self-supervised objectives.** The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
+{: .lead-in}
 
 <table class="solo-table">
   <thead>
@@ -215,9 +226,8 @@ Replacement detection worked best by a wide margin. It is also easier to verify 
 
 More broadly, SOLO opens up a large space of objectives. Any task that can be built from a trajectory and checked automatically can be trained with on-policy RL in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
 
-### Looking forward: SOLO to directly learn from human interactions
-
-Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
+**Looking forward: SOLO to directly learn from human interactions.** Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
+{: .lead-in}
 
 Training against such imperfect simulators can lead to reward hacking, where the agent learns to exploit the simulator instead of helping real users. In contrast, SOLO learns directly from logged interactions, without a simulator.
 
