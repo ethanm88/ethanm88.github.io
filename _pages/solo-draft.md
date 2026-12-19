@@ -13,6 +13,7 @@ related_posts: false
 toc:
   sidebar: false
 _styles: >
+  .post h2 { font-weight: 700; }
   .solo-byline { color: var(--global-text-color-light); margin-bottom: 1.75rem; line-height: 1.6; }
   .solo-byline .authors { color: var(--global-text-color); }
   .solo-tldr { border-left: 3px solid var(--global-theme-color); padding: 0.25rem 0 0.25rem 1rem; margin: 1.75rem 0 2rem; }
@@ -105,9 +106,7 @@ We compare against two offline baselines trained on the same trajectories: behav
 
 ## Results
 
-### SOLO generalizes to harder tasks
-
-On Sokoban, training puzzles have one or two boxes, and we test on puzzles with up to five. On the terminal benchmarks, we group tasks by their official difficulty labels.
+**SOLO generalizes to harder tasks.** On Sokoban, training puzzles have one or two boxes, and we test on puzzles with up to five. On the terminal benchmarks, we group tasks by their official difficulty labels.
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
@@ -116,9 +115,7 @@ On Sokoban, training puzzles have one or two boxes, and we test on puzzles with 
 
 We find that SOLO performs better than BC variants at every difficulty level. In fact on Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. This result indicates that through SOLO training the agent learns generalizable reasoning about environment dynamics and task structure.
 
-### It transfers to new tasks and new environments
-
-To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
+**SOLO transfers to new tasks and new environments.** To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
 
 <table class="solo-table">
   <thead>
@@ -136,9 +133,7 @@ To further show SOLO's generalization capabilities, we test trained models on tw
 
 Unsurprisingly, the BC baselines fit the simple shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests that SOLO learns how the environment works, rather than merely imitating the recorded trajectories.
 
-### It learns new domains without forgetting
-
-Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
+**SOLO learns new domains without forgetting.** Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
 
 <figure class="solo-fig solo-pair">
   <div>
@@ -153,16 +148,12 @@ Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^r
 
 With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
-### SOLO can learn faster than online RL
-
-We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
+**SOLO can learn faster than online RL.** We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
 
 We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
 Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
 
-### It is a better starting point for online RL
-
-Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
+**SOLO is a better starting point for online RL.** Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/rl_init.png" alt="Bar charts of accuracy before and after online RL for each starting model on WebShop and Sokoban evaluations.">
@@ -172,9 +163,7 @@ Sometimes a verifiable environment *is* available. In that case SOLO can act as 
 SOLO + RL is best on five of six evaluations and close on the sixth. On Sokoban, it beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
 Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
 
-### SOLO needs less supervision, and scales
-
-SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
+**SOLO needs less supervision, and scales.** SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
 
 We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5. The 27B gain at pass@1 (+4.9) is comparable to that of Qwen-3.5-9B (+4.7):
 
@@ -192,9 +181,7 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
 </table>
 <p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's gains hold for a larger model and a different model family.</b> Parentheses show the gain over the base model in points.</p>
 
-### Evidence that SOLO learns how the environment works
-
-If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
+**Evidence that SOLO learns how the environment works.** If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/turns.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
