@@ -19,7 +19,9 @@ _styles: >
   .solo-tldr p { margin: 0; }
   figure.solo-fig { margin: 2rem 0 2.25rem; }
   figure.solo-fig img { width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; border-radius: 4px; }
-  figure.solo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  figure.solo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  figure.solo-pair .panel-label { text-align: center; font-family: Palatino, "Palatino Linotype", "Book Antiqua", serif; font-size: 1rem; color: var(--global-text-color); }
+  figure.solo-pair figcaption { grid-column: 1 / -1; }
   figure.solo-pair img { aspect-ratio: 838 / 538; object-fit: contain; object-position: bottom; }
   @media (max-width: 600px) { figure.solo-pair { grid-template-columns: 1fr; } }
   figure.solo-fig figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--global-text-color-light); margin-top: 0.75rem; }
@@ -142,19 +144,20 @@ Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^r
 <figure class="solo-fig solo-pair">
   <div>
     <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
-    <figcaption><b>SOLO learns a second domain without forgetting the first.</b></figcaption>
+    <div class="panel-label">(a) Learning a second domain</div>
   </div>
   <div>
     <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
-    <figcaption><b>SOLO learns faster than online RL on Sokoban.</b></figcaption>
+    <div class="panel-label">(b) SOLO vs. online RL on Sokoban</div>
   </div>
+  <figcaption><b>SOLO learns new domains without forgetting, and can learn faster than online RL.</b></figcaption>
 </figure>
 
 With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
 ### SOLO can learn faster than online RL
 
-We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (shown above).
+We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
 
 We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
 Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
