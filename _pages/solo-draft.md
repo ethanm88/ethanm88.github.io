@@ -65,7 +65,7 @@ Meanwhile, recorded agent interactions are comparatively easy to collect, and th
 
 So we asked: **can an agent learn on-policy from recorded experience, without building or running an environment?**
 
-## Turning trajectories into self-supervised tasks
+## Turning trajectories into self-supervised RL tasks
 
 Self-supervised learning (SSL) builds training tasks from the data itself. SSL has been used extensively for pretraining LLMs. For example, BERT predicts the identity of masked tokens. By solving these tasks, the model learns structure that transfers downstream. SOLO applies the same idea to agent trajectories, choosing a task that requires reasoning about how the environment responds to actions.
 
