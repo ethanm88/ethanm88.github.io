@@ -79,7 +79,7 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
 **Replacement detection.** Our task is inspired by the ELECTRA pretraining objective.[^electra] We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task, and independently replace each action and observation with probability $$\alpha$$. The replacements are plausible alternatives drawn from the recorded trajectories, so they match in format and style.
 {: .lead-in}
 
-**Reward.** The policy labels every step of the corrupted trajectory as original or replaced in a single response, which requires reasoning about how actions play out in the environment. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires neither access to the environment nor an LLM judge:
+**Reward.** The policy labels every step of the corrupted trajectory as original or replaced in a single response, which requires reasoning about how actions play out in the environment. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires no environment or LLM judge:
 {: .lead-in}
 
 $$
