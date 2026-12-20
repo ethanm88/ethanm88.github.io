@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions"
-date: 2026-12-09
+date: 2026-12-21
 permalink: /drafts/solo-ns0t0gz1ta/
 nav: false
 sitemap: false
@@ -46,7 +46,7 @@ _styles: >
 <div class="solo-byline">
   <span class="authors"><b>Ethan Mendes</b>, Syrine Belakaria, Alan Ritter, Jennifer Neville, Jihoon Tack</span><br>
   Microsoft Research &middot; Georgia Institute of Technology<br>
-  ~10 min read
+  ~9 min read
 </div>
 
 <figure class="solo-fig">
