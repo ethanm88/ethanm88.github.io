@@ -198,12 +198,12 @@ To demonstrate SOLO's scalability, we also trained a larger model (Qwen-3.5-27B)
 
 On Sokoban, SOLO uses 46% fewer moves per game than the base model and 25&ndash;27% fewer than the BC baselines. On Terminal-Bench 2.1, SOLO uses 28% fewer steps than the base model, while BC and BC + WM more than double it (126% and 102% more steps).
 
-The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
+We also find that the SSL reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
 
 
 ## Discussion
 
-**Other self-supervised objectives.** The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
+**Other self-supervised objectives.** Replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*, where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
 {: .lead-in}
 
 <table class="solo-table">
@@ -218,9 +218,7 @@ The self-supervised reward also tracks downstream performance during training (P
 </table>
 <p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Replacement detection works best.</b> All three tasks use the same Sokoban trajectories; accuracy is on easy puzzles (1&ndash;2 boxes).</p>
 
-Replacement detection worked best by a wide margin. It is also easier to verify across domains. Next observation prediction needs the predicted observation to match exactly, which is feasible for Sokoban boards but not for long terminal outputs, where an LLM would have to judge partial correctness. Replacement detection only needs a label for each step, which can be checked exactly in any domain.
-
-More broadly, SOLO opens up a large space of objectives. Any task that can be built from a trajectory and checked automatically can be trained with on-policy RL in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
+Replacement detection worked best by a wide margin. It is also easy to verify in any domain, whereas long observations like terminal outputs are rarely predicted exactly. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
 
 **Looking forward: SOLO to directly learn from human interactions.** Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
 {: .lead-in}
