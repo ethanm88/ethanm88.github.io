@@ -193,7 +193,7 @@ To demonstrate SOLO's scalability, we also trained a larger model (Qwen-3.5-27B)
 {: .lead-in}
 
 <figure class="solo-fig">
-  <img src="/assets/blog/solo/turns.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
+  <img src="/assets/blog/solo/turns_wide.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
   <figcaption><b>SOLO solves tasks in fewer steps.</b> Mean moves per Sokoban game and steps per Terminal-Bench 2.1 task (lower is better).</figcaption>
 </figure>
 
