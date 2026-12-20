@@ -74,7 +74,7 @@ Self-supervised learning (SSL) builds training tasks from the data itself. SSL h
   <figcaption><b>The SOLO task.</b> The policy labels each step as original or replaced, and is rewarded only if every label is correct.</figcaption>
 </figure>
 
-**Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has to reason about how actions play out in the environment.
+**Replacement detection.** Our task is inspired by the ELECTRA pretraining objective.[^electra] Specifically, we take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has to reason about how actions play out in the environment.
 {: .lead-in}
 
 **Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires neither access to the environment nor an LLM judge:
@@ -84,7 +84,7 @@ $$
 r_{\text{SSL}}(\hat{\mathbf{y}}, \mathbf{y}) = \mathbb{1}[\hat{\mathbf{y}} = \mathbf{y}].
 $$
 
-In practice, we also add a small format reward in some domains. Any on-policy RL algorithm can be used to optimize this reward.
+Any on-policy RL algorithm can be used to optimize this reward.
 
 This design has three practical benefits: (1) it needs **no teacher reasoning** and can use trajectories from humans or proprietary models as-is, (2) training is **single-step** and avoids costly multi-step rollouts, and (3) it needs **no extra data generation** because replacements come from the recorded trajectories themselves.
 
@@ -150,7 +150,7 @@ Unsurprisingly, the BC baselines fit the simple shopping task better, but BC dro
   </div>
 </figure>
 
-With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
+With SOLO, WebShop performance improves while Terminal-Bench Lite stays nearly flat. With BC, Terminal-Bench Lite drops to 1.5%, far below even the untrained model (26.4%). This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
 **SOLO can learn faster than online RL.** We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
 {: .lead-in}
