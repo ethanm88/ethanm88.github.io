@@ -187,11 +187,7 @@ newsletter:
 # Collections
 # -----------------------------------------------------------------------------
 
-collections:
-  news:
-    defaults:
-      layout: post
-    output: true
+collections: {}
 
 # -----------------------------------------------------------------------------
 # Jekyll settings

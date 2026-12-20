@@ -7,7 +7,6 @@ Personal website of Ethan Mendes, built with the [al-folio](https://github.com/a
 - **About page**: `_pages/about.md` (photo: `assets/img/prof_pic.jpeg`)
 - **Publications**: `_bibliography/papers.bib` — add `selected = {true}` to show a paper on the home page; `award_name`/`award` add an award badge.
 - **Coauthor links**: `_data/coauthors.yml`
-- **News**: one Markdown file per item in `_news/`
 - **Blog posts**: `_posts/YYYY-MM-DD-title.md`
 - **Social links**: `_data/socials.yml`
 - **Site settings**: `_config.yml`
