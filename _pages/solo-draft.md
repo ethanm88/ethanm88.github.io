@@ -203,7 +203,7 @@ We also find that the SSL reward also tracks downstream performance during train
 
 ## Discussion
 
-**Other self-supervised objectives.** Replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*, where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
+**Other self-supervised objectives.** ELECTRA-inspired replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*, where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
 {: .lead-in}
 
 <table class="solo-table">
@@ -218,7 +218,7 @@ We also find that the SSL reward also tracks downstream performance during train
 </table>
 <p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Replacement detection works best.</b> All three tasks use the same Sokoban trajectories; accuracy is on easy puzzles (1&ndash;2 boxes).</p>
 
-Replacement detection worked best by a wide margin. It is also easy to verify in any domain, whereas long observations like terminal outputs are rarely predicted exactly. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
+Replacement detection worked best by a wide margin. It is also easy to verify in any domain, unlike next observation prediction. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring which objectives work best across domains and conditions (e.g., trajectory length and action space size).
 
 **Looking forward: SOLO to directly learn from human interactions.** Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
 {: .lead-in}
