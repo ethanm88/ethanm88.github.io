@@ -220,12 +220,10 @@ We also find that the SSL reward also tracks downstream performance during train
 
 Replacement detection worked best by a wide margin. It is also easy to verify in any domain, unlike next observation prediction. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring which objectives work best across domains and conditions (e.g., trajectory length and action space size).
 
-**Looking forward: SOLO to directly learn from human interactions.** Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
+**Looking forward: SOLO to directly learn from human interactions.** Conversational agents are typically trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is complex and variable, and recent studies have found a large gap between how simulated and real users behave.[^simgap] Training against an imperfect simulator can also lead to reward hacking, where the agent learns to exploit the simulator instead of helping real users.
 {: .lead-in}
 
-Training against such imperfect simulators can lead to reward hacking, where the agent learns to exploit the simulator instead of helping real users. In contrast, SOLO learns directly from logged interactions, without a simulator.
-
-In ongoing work, we explore whether SOLO can enable learning directly from real user interactions, bypassing the need to build or train against a user simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
+In ongoing work, we explore whether SOLO can instead learn directly from logged interactions with real users, without building or training against a simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
 
 [^envcost]: Maxwell Zeff. [Silicon Valley bets big on 'environments' to train AI agents](https://techcrunch.com/2025/09/16/silicon-valley-bets-big-on-environments-to-train-ai-agents/). TechCrunch, 2025 (reporting The Information); Jean-Stanislas Denain and Chris Barber. [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs). Epoch AI, 2026.
 
