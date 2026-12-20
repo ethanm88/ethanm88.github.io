@@ -165,12 +165,12 @@ This result is likely due to Sokoban's long horizon. Each online RL rollout take
   <figcaption><b>Online RL amplifies what SOLO learned.</b> Starting from SOLO gives the highest final accuracy on five of six evaluations.</figcaption>
 </figure>
 
-Starting from SOLO gives the best results on nearly every evaluation. On Sokoban, SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL also does not recover what BC lost out of distribution, as BC stays at 0% on navigation. Finally, RL from SOLO learns faster, reaching a higher Sokoban accuracy within 30 steps than RL from the base model or from BC does after 100.
+Starting from SOLO gives the best results on nearly every evaluation. On Sokoban, SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL also does not recover what BC lost out of distribution, as BC stays at 0% on navigation.
 
-**SOLO needs less supervision, and scales.** SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
+**SOLO needs less supervision, and scales.** Reasoning distillation trains a model to imitate a teacher's full reasoning traces. SOLO never sees these traces, yet it matches reasoning distillation on Sokoban and clearly beats it on Terminal-Bench Lite (34.6% vs. 20.9%).
 {: .lead-in}
 
-We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5. The 27B gain at pass@1 (+4.9) is comparable to that of Qwen-3.5-9B (+4.7):
+We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). SOLO improves both on Terminal-Bench 2.1, and the larger model gains about as much as Qwen-3.5-9B does:
 
 <table class="solo-table">
   <thead>
