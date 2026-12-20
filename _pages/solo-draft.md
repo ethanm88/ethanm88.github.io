@@ -86,7 +86,7 @@ $$
 
 In practice, we also add a small format reward in some domains. Any on-policy RL algorithm can be used to optimize this reward.
 
-This design has three practical benefits: (1) it needs **no teacher reasoning**, so trajectories from humans or proprietary models work as-is; (2) training is **single-step**, which avoids costly multi-step rollouts; and (3) it needs **no extra data generation**, since replacements come from the recorded trajectories themselves.
+This design has three practical benefits: (1) it needs **no teacher reasoning** and can use trajectories from humans or proprietary models as-is, (2) training is **single-step** and avoids costly multi-step rollouts, and (3) it needs **no extra data generation** because replacements come from the recorded trajectories themselves.
 
 ## Setup
 
