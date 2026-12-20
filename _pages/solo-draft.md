@@ -55,7 +55,7 @@ _styles: >
 </figure>
 
 <div class="solo-tldr">
-  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but these environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised task with a verifiable reward that can be optimized with any standard on-policy RL algorithm. Training with SOLO leads to improved downstream task performance.</p>
+  <p><b>TL;DR.</b> Online RL for LLM agents requires environments that are expensive to build and host. SOLO instead trains agents with on-policy RL on <em>recorded</em> trajectories, turning each one into a self-supervised task with a verifiable reward. This improves downstream task performance without any environment interaction.</p>
 </div>
 
 ## The environment bottleneck
