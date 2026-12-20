@@ -165,8 +165,7 @@ This result is likely due to Sokoban's long horizon. Each online RL rollout take
   <figcaption><b>Online RL amplifies what SOLO learned.</b> Starting from SOLO gives the highest final accuracy on five of six evaluations.</figcaption>
 </figure>
 
-SOLO + RL is best on five of six evaluations and close on the sixth. On Sokoban, it beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
-Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
+Starting from SOLO gives the best results on nearly every evaluation. On Sokoban, SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL also does not recover what BC lost out of distribution, as BC stays at 0% on navigation. Finally, RL from SOLO learns faster, reaching a higher Sokoban accuracy within 30 steps than RL from the base model or from BC does after 100.
 
 **SOLO needs less supervision, and scales.** SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban (over all test puzzles, 1&ndash;5 boxes).
 {: .lead-in}
