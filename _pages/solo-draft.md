@@ -15,6 +15,8 @@ toc:
 _styles: >
   .post h2 { font-weight: 700; margin-top: 2.25rem; }
   .post strong { font-weight: 700; }
+  .post article p, .post article li { font-size: 1.1rem; line-height: 1.6; }
+  .post article .footnotes p, .post article .footnotes li { font-size: 0.95rem; }
   .post p.lead-in { margin-top: 1.6rem; }
   .post h2 + p.lead-in { margin-top: 0; }
   .solo-byline { color: var(--global-text-color-light); margin-bottom: 1.75rem; line-height: 1.6; }
@@ -29,7 +31,7 @@ _styles: >
   @media (max-width: 600px) { figure.solo-pair { grid-template-columns: 1fr; } }
   figure.solo-fig figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--global-text-color-light); margin-top: 0.75rem; }
   figure.solo-fig figcaption b { color: var(--global-text-color); }
-  table.solo-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
+  table.solo-table { width: 100%; border-collapse: collapse; font-size: 1rem; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
   table.solo-table th, table.solo-table td { padding: 0.35rem 0.6rem; text-align: center; border: none; }
   table.solo-table th:first-child, table.solo-table td:first-child { text-align: left; }
   table.solo-table thead tr:first-child th { border-top: 1.5px solid var(--global-text-color); }
@@ -167,10 +169,10 @@ This result is likely due to Sokoban's long horizon. Each online RL rollout take
 
 Starting from SOLO gives the best results on nearly every evaluation. On Sokoban, SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL also does not recover what BC lost out of distribution, as BC stays at 0% on navigation.
 
-**SOLO needs less supervision, and scales.** Reasoning distillation trains a model to imitate a teacher's full reasoning traces. SOLO never sees these traces, yet it matches reasoning distillation on Sokoban and clearly beats it on Terminal-Bench Lite (34.6% vs. 20.9%).
+**SOLO needs less supervision, and scales.** We also compared SOLO to reasoning distillation, which trains a model to imitate a teacher's full reasoning traces. SOLO never sees these traces, yet it matches reasoning distillation on Sokoban and clearly beats it on Terminal-Bench Lite.
 {: .lead-in}
 
-We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). SOLO improves both on Terminal-Bench 2.1, and the larger model gains about as much as Qwen-3.5-9B does:
+To demonstrate SOLO's scalability, we also trained a larger model (Qwen-3.5-27B) and a model from a different family and architecture (gpt-oss-20B). SOLO improves both on Terminal-Bench 2.1, and the larger model gains about as much as Qwen-3.5-9B does:
 
 <table class="solo-table">
   <thead>
