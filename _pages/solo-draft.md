@@ -203,7 +203,7 @@ We also find that the SSL reward also tracks downstream performance during train
 
 ## Discussion
 
-**Other self-supervised objectives.** ELECTRA-inspired replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*, where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
+**Other self-supervised objectives.** ELECTRA-inspired replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*,[^jigsaw] where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
 {: .lead-in}
 
 <table class="solo-table">
@@ -232,6 +232,8 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 [^electra]: Kevin Clark, Minh-Thang Luong, Quoc V. Le, and Christopher D. Manning. [ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators](https://arxiv.org/abs/2003.10555). ICLR 2020.
 
 [^rlrazor]: Idan Shenfeld, Jyothish Pari, and Pulkit Agrawal. [RL's Razor: Why Online Reinforcement Learning Forgets Less](https://arxiv.org/abs/2509.04259). ICLR 2026.
+
+[^jigsaw]: Mehdi Noroozi and Paolo Favaro. [Unsupervised Learning of Visual Representations by Solving Jigsaw Puzzles](https://arxiv.org/abs/1603.09246). ECCV 2016.
 
 [^usersim]: See, e.g., humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
 
