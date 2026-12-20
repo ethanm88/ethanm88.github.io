@@ -220,7 +220,7 @@ We also find that the SSL reward also tracks downstream performance during train
 
 Replacement detection worked best by a wide margin. It is also easy to verify in any domain, unlike next observation prediction. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring which objectives work best across domains and conditions (e.g., trajectory length and action space size).
 
-**Looking forward: SOLO to directly learn from human interactions.** Conversational agents are typically trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is complex and variable, and recent studies have found a large gap between how simulated and real users behave.[^simgap] Training against an imperfect simulator can also lead to reward hacking, where the agent learns to exploit the simulator instead of helping real users.
+**Looking forward: SOLO to directly learn from human interactions.** Conversational agents are typically trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is complex and variable, and recent studies have found a large gap between how simulated and real users behave.[^simgap] Training against an imperfect simulator can also lead to reward hacking, where the agent learns to exploit it instead of helping real users.
 {: .lead-in}
 
 In ongoing work, we explore whether SOLO can instead learn directly from logged interactions with real users, without building or training against a simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
