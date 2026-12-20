@@ -155,8 +155,7 @@ With SOLO, WebShop performance improves while Terminal-Bench Lite stays nearly f
 **SOLO can learn faster than online RL.** We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
 {: .lead-in}
 
-We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
-Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
+We believe this is due to Sokoban's long horizon. Each online RL rollout takes up to 32 steps and an order of magnitude more tokens, and a weak initial policy rarely reaches the reward at the end. In contrast, each SOLO task is a single step with its own reward, no matter how long the original trajectory is. This suggests that SOLO could be especially beneficial for longer-horizon tasks, where online RL rollouts become more expensive and rewards even sparser.
 
 **SOLO is a better starting point for online RL.** Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
 {: .lead-in}
