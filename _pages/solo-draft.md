@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions"
-date: 2026-12-09
+date: 2026-12-21
 permalink: /drafts/solo-ns0t0gz1ta/
 nav: false
 sitemap: false
@@ -13,17 +13,26 @@ related_posts: false
 toc:
   sidebar: false
 _styles: >
+  .post { max-width: 800px; margin-left: auto; margin-right: auto; }
+  .post h2 { font-weight: 700; margin-top: 2.25rem; }
+  .post strong { font-weight: 700; }
+  .post article p, .post article li { font-size: 1.1rem; line-height: 1.6; text-wrap: pretty; }
+  .post article .footnotes p, .post article .footnotes li { font-size: 0.95rem; }
+  .post p.lead-in { margin-top: 1.6rem; }
+  .post h2 + p.lead-in { margin-top: 0; }
   .solo-byline { color: var(--global-text-color-light); margin-bottom: 1.75rem; line-height: 1.6; }
   .solo-byline .authors { color: var(--global-text-color); }
   .solo-tldr { border-left: 3px solid var(--global-theme-color); padding: 0.25rem 0 0.25rem 1rem; margin: 1.75rem 0 2rem; }
   .solo-tldr p { margin: 0; }
   figure.solo-fig { margin: 2rem 0 2.25rem; }
   figure.solo-fig img { width: 100%; height: auto; display: block; margin: 0 auto; background: #fff; border-radius: 4px; }
-  figure.solo-fig.narrow img { max-width: 520px; }
-  figure.solo-fig.medium img { max-width: 720px; }
+  figure.solo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; }
+  figure.solo-pair .panel-label { text-align: center; font-family: Palatino, "Palatino Linotype", "Book Antiqua", serif; font-size: 1rem; color: var(--global-text-color); }
+  figure.solo-pair img { aspect-ratio: 838 / 538; object-fit: contain; object-position: bottom; }
+  @media (max-width: 600px) { figure.solo-pair { grid-template-columns: 1fr; } }
   figure.solo-fig figcaption { font-size: 0.9rem; line-height: 1.5; color: var(--global-text-color-light); margin-top: 0.75rem; }
   figure.solo-fig figcaption b { color: var(--global-text-color); }
-  table.solo-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
+  table.solo-table { width: 100%; border-collapse: collapse; font-size: 1rem; margin: 0.5rem 0 0.25rem; font-variant-numeric: tabular-nums; }
   table.solo-table th, table.solo-table td { padding: 0.35rem 0.6rem; text-align: center; border: none; }
   table.solo-table th:first-child, table.solo-table td:first-child { text-align: left; }
   table.solo-table thead tr:first-child th { border-top: 1.5px solid var(--global-text-color); }
@@ -37,40 +46,42 @@ _styles: >
 <div class="solo-byline">
   <span class="authors"><b>Ethan Mendes</b>, Syrine Belakaria, Alan Ritter, Jennifer Neville, Jihoon Tack</span><br>
   Microsoft Research &middot; Georgia Institute of Technology<br>
-  ~11 min read
+  ~9 min read
 </div>
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/solo_title.gif" alt="SOLO replaces some actions and observations in an offline trajectory, asks the policy to reason about which steps were replaced, and rewards it when every prediction is right. Below, SOLO's gains on hard Sokoban puzzles, on Terminal-Bench 2.1 pass@3 across model sizes and families, and its speed relative to online RL.">
-  <figcaption><b>SOLO learns on-policy rollouts from only offline trajectories.</b> Top: we corrupt an offline trajectory by swapping in plausible actions or observations, and the policy is rewarded for flagging every replacement in a single response. Bottom: SOLO generalizes to much harder Sokoban puzzles than behavior cloning (BC), improves Terminal-Bench 2.1 performance across model sizes and families, and reaches online RL's final accuracy 2.1&times; faster using only offline trajectories.</figcaption>
+  <figcaption><b>SOLO learns on-policy from only offline trajectories,</b> and generalizes better than behavior cloning (BC) on the same data.</figcaption>
 </figure>
 
 <div class="solo-tldr">
-  <p><b>TL;DR.</b> Online RL for LLM agents requires training environments, but these environments are expensive to develop and host. SOLO trains agents with on-policy RL on <em>recorded</em> trajectories instead. It turns each trajectory into a self-supervised task with a verifiable reward that can be optimized with any standard on-policy RL algorithm. Training with SOLO leads to improved downstream task performance.</p>
+  <p><b>TL;DR.</b> Online RL for LLM agents requires environments that are expensive to build and host. SOLO instead trains agents with on-policy RL on <em>recorded</em> trajectories, turning each one into a self-supervised task with a verifiable reward. This improves downstream task performance without any online environment interaction.</p>
 </div>
 
 ## The environment bottleneck
 
 Much of the recent progress in LLM agents, from software engineering to computer use, follows the same recipe: build an RL environment that reflects the target task, then train the agent with online RL (e.g., GRPO) on its own rollouts.
 
-Environment development and infrastructure rather than algorithmic development are now the most difficult part of model development, and they are expensive. Anthropic has reportedly discussed spending over \\$1 billion on RL environments in a single year, and many startups now build environments for frontier labs, with a high-fidelity replica of a single product like Slack reportedly costing around \\$300k.[^envcost] Tasks have to be verifiable, free of bugs, and robust to reward hacking, which gets harder as workflows become more realistic. Additionally, rewards are usually sparse, arriving only at the end of long multi-step rollouts, and large runs can require thousands of hosted sandboxes kept alive throughout training.
+Environment development and infrastructure rather than algorithmic development are now the most difficult part of model development, and they are expensive. Anthropic has reportedly discussed spending over \\$1 billion on RL environments in a single year, and a single high-fidelity environment can cost hundreds of thousands of dollars.[^envcost] Much of this cost comes from making tasks verifiable, free of bugs, and robust to reward hacking. Additionally, rewards are usually sparse, arriving only at the end of long multi-step rollouts, and large runs can require thousands of hosted sandboxes kept alive throughout training.
 
 Meanwhile, recorded agent interactions are comparatively easy to collect, and they capture real workflows that are hard to simulate. In fact, many organizations already have large logs of agent behavior. However, the agent that produced these logs may differ from the one being trained, so the recorded actions are hard to use directly for RL. While behavior cloning tries to imitate them, it is off-policy and generalizes poorly.
 
 So we asked: **can an agent learn on-policy from recorded experience, without building or running an environment?**
 
-## Turning trajectories into self-supervised tasks
+## Turning trajectories into self-supervised RL tasks
 
 Self-supervised learning (SSL) builds training tasks from the data itself. SSL has been used extensively for pretraining LLMs. For example, BERT predicts the identity of masked tokens. By solving these tasks, the model learns structure that transfers downstream. SOLO applies the same idea to agent trajectories, choosing a task that requires reasoning about how the environment responds to actions.
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/method.png" alt="SOLO method: an offline trajectory is corrupted by replacing some actions and observations; the policy reasons about the corrupted trajectory, labels each step as original or replaced, and is rewarded when every prediction is correct.">
-  <figcaption><b>The SOLO task.</b> Some actions and observations in an offline trajectory are replaced. The policy reasons about the corrupted trajectory, labels every step as original or replaced, and is reinforced when all labels are correct.</figcaption>
+  <figcaption><b>The SOLO task.</b> The policy labels each step as original or replaced, and is rewarded only if every label is correct.</figcaption>
 </figure>
 
-**Replacement detection.** Our task is inspired by ELECTRA,[^electra] which pretrains a language model to detect which tokens in a sentence were replaced. We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task. Then, independently with probability $$\alpha$$, replace each action and observation with a plausible alternative. The alternatives are drawn from other positions of the same trajectory, so they match its format and style. Every position then has a binary label corresponding to whether it is original or replaced. To solve the task, the policy has reason about how actions play out in the environment.
+**Replacement detection.** Our task is inspired by the ELECTRA pretraining objective.[^electra] We take a recorded trajectory $$\tau = (p, a_0, o_1, \ldots, a_{T-1}, o_T)$$, where the prompt $$p$$ specifies the task, and independently replace each action and observation with probability $$\alpha$$. The replacements are plausible alternatives drawn from the recorded trajectories, so they match in format and style.
+{: .lead-in}
 
-**Reward.** The policy reads the corrupted trajectory, reasons, and labels every step as original or replaced in a single response. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, the computing the reward requires neither access to the environment and nor an LLM judge:
+**Reward.** The policy labels every step of the corrupted trajectory as original or replaced in a single response, which requires reasoning about how actions play out in the environment. Let $$\hat{\mathbf{y}}$$ be the predicted labels and $$\mathbf{y}$$ the true ones. Because $$\mathbf{y}$$ is known by construction, computing the reward requires no environment or LLM judge:
+{: .lead-in}
 
 $$
 r_{\text{SSL}}(\hat{\mathbf{y}}, \mathbf{y}) = \mathbb{1}[\hat{\mathbf{y}} = \mathbf{y}].
@@ -78,17 +89,13 @@ $$
 
 Any on-policy RL algorithm can be used to optimize this reward.
 
-A few properties follow from this design:
-
-- **No teacher reasoning needed.** SOLO uses only actions and observations, so trajectories from humans or from proprietary models that hide their reasoning work as-is.
-- **Single-step training.** Each task requires only a single textual response, so there no long multi-step rollouts are required during training. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
-- **No extra data generation.** Replacements come from the trajectory itself, without additional LLM-generation, prompt-engineering, or filtering pipeline.
+This design has three practical benefits: (1) it needs **no teacher reasoning** and can use trajectories from humans or proprietary models as-is, (2) training is **single-step** and avoids costly multi-step rollouts, and (3) it needs **no extra data generation** because replacements come from the recorded trajectories themselves.
 
 ## Setup
 
 We test SOLO in three domains whose offline trajectories come from varying sources:
 
-<table class="solo-table" style="margin-bottom:1.5rem;">
+<table class="solo-table" style="margin-bottom:1.5rem;font-size:0.92rem;">
   <thead>
     <tr><th>Domain</th><th>Training data (offline trajectories)</th><th>Evaluation</th></tr>
   </thead>
@@ -103,20 +110,18 @@ We compare against two offline baselines trained on the same trajectories: behav
 
 ## Results
 
-### SOLO generalizes to harder tasks
-
-On Sokoban, training puzzles have one or two boxes, and we test on puzzles with up to five. On the terminal benchmarks, we group tasks by their official difficulty labels.
+**SOLO generalizes to harder tasks.** On Sokoban, training puzzles have one or two boxes, and we test on puzzles with up to five. On the terminal benchmarks, we group tasks by their official difficulty labels.
+{: .lead-in}
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/ood_difficulty.png" alt="Bar charts of pass@1 by difficulty on Sokoban, Terminal-Bench Lite, and Terminal-Bench 2.1 for Qwen-3.5-9B, BC, BC + WM, and SOLO.">
-  <figcaption><b>SOLO generalizes to harder tasks.</b> pass@1 of Qwen-3.5-9B after each kind of training. SOLO is best at every difficulty level, and on Sokoban its lead over BC grows as puzzles get harder.</figcaption>
+  <figcaption><b>SOLO leads at every difficulty level.</b> pass@1 of Qwen-3.5-9B after each kind of training.</figcaption>
 </figure>
 
 We find that SOLO performs better than BC variants at every difficulty level. In fact on Sokoban, its lead over the best BC baseline grows from 23.3 points on medium puzzles to 37.0 points on very hard ones. This result indicates that through SOLO training the agent learns generalizable reasoning about environment dynamics and task structure.
 
-### It transfers to new tasks and new environments
-
-To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built a goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
+**SOLO transfers to new tasks and new environments.** To further show SOLO's generalization capabilities, we test trained models on two scenarios: a new task in the same environment, and a new environment. For the new task, we built goal-conditioned WebShop navigation tasks, where the agent must reach a described page provided in-context instead of making a purchase. We also evaluate the WebShop-trained models on the unseen Terminal-Bench Lite task.
+{: .lead-in}
 
 <table class="solo-table">
   <thead>
@@ -130,50 +135,45 @@ To further show SOLO's generalization capabilities, we test trained models on tw
     <tr class="ours"><td>SOLO</td><td>40.5</td><td>66.8</td><td>28.7</td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">The BC policy fits the training task but is brittle elsewhere.</b> SOLO is the only method that improves on both out-of-distribution evaluations.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Only SOLO improves on the new task and the new environment.</b> BC and BC + WM fall below the untrained model on both.</p>
 
 Unsurprisingly, the BC baselines fit the simple shopping task better, but BC drops to 0% on navigation and to 1% on terminal tasks. SOLO improves navigation from 56.6% to 66.8% and slightly improves terminal performance. That suggests that SOLO learns how the environment works, rather than merely imitating the recorded trajectories.
 
-### It learns new domains without forgetting
+**SOLO learns new domains without forgetting.** Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
+{: .lead-in}
 
-Because SOLO is on-policy, it should forget less than supervised fine-tuning.[^rlrazor] To test this, we started from the SOLO model trained on terminal tasks and continued training on WebShop, either with SOLO or with BC.
-
-<figure class="solo-fig narrow">
-  <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
-  <figcaption><b>Learning a second domain.</b> Continuing training with SOLO improves web shopping performance while remaining performant on the terminal environment. Continuing with BC also improves web shopping performance, but sacrifices performance on the terminal environment.</figcaption>
+<figure class="solo-fig solo-pair">
+  <div>
+    <img src="/assets/blog/solo/two_domain.png" alt="Scatter plot of WebShop reward against Terminal-Bench Lite pass@1 for the base model, terminal SOLO, then WebShop SOLO or WebShop BC.">
+    <div class="panel-label">(a) Learning a second domain</div>
+  </div>
+  <div>
+    <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
+    <div class="panel-label">(b) SOLO vs. online RL on Sokoban</div>
+  </div>
 </figure>
 
-With SOLO, the WebShop reward rises from 60.4 to 69.4 while Terminal-Bench Lite stays nearly flat (34.6% to 33.0%). With BC, the terminal gains disappear, falling to 1.5%, well below the untrained model's 26.4%. This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
+With SOLO, WebShop performance improves while Terminal-Bench Lite stays nearly flat. With BC, Terminal-Bench Lite drops to 1.5%, far below even the untrained model (26.4%). This result indicates that SOLO could be used to continually learn new domains without catastrophic forgetting, potentially used in place of per-domain fine-tuning and subsequent model merging.
 
-### It is a better starting point for online RL
+**SOLO can learn faster than online RL.** We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories. SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction (panel b above).
+{: .lead-in}
 
-Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
+This result suggests that SOLO could be especially beneficial for long-horizon tasks like Sokoban. Online RL needs long, expensive rollouts (up to 32 steps here) that rarely earn a reward early in training, while each SOLO task is a single step with its own reward.
+
+**SOLO is a better starting point for online RL.** Sometimes a verifiable environment *is* available. In that case SOLO can act as agentic pretraining before online RL. We ran the same online RL recipe from each starting model, on WebShop and on hard Sokoban puzzles.
+{: .lead-in}
 
 <figure class="solo-fig">
   <img src="/assets/blog/solo/rl_init.png" alt="Bar charts of accuracy before and after online RL for each starting model on WebShop and Sokoban evaluations.">
-  <figcaption><b>Online RL amplifies what SOLO learned.</b> SOLO + RL is best on five of six evaluations and close on the sixth.</figcaption>
+  <figcaption><b>Online RL amplifies what SOLO learned.</b> Starting from SOLO gives the highest final accuracy on five of six evaluations.</figcaption>
 </figure>
 
-On Sokoban, SOLO + RL beats Qwen-3.5-9B + RL by up to 47.3 points, and SOLO *before* online RL already beats the base model *after* it at every difficulty. 
-Additionally, online RL does not recover what BC lost out of distribution. BC stays at 0% on navigation. RL from SOLO also climbs faster, passing 75% Sokoban accuracy within 30 steps, while RL from the base model or from BC stays below 55% after 100.
+Starting from SOLO gives the best results on nearly every evaluation. On Sokoban, SOLO *before* online RL already beats the base model *after* it at every difficulty. Online RL also does not recover what BC lost out of distribution, as BC stays at 0% on navigation.
 
-### SOLO can learn faster than online RL
+**SOLO needs less supervision, and scales.** We also compared SOLO to reasoning distillation, which trains a model to imitate a teacher's full reasoning traces. SOLO never sees these traces, yet it matches reasoning distillation on Sokoban and clearly beats it on Terminal-Bench Lite.
+{: .lead-in}
 
-We also compared SOLO directly with online RL from the same base model on Sokoban, using the same optimizer and differing only in the task. Online RL plays the game and only receives terminal reward, while SOLO only solves puzzles built from recorded trajectories.
-
-<figure class="solo-fig narrow">
-  <img src="/assets/blog/solo/train_efficiency.png" alt="Sokoban accuracy against training time for online RL and SOLO.">
-  <figcaption><b>SOLO vs. online RL on Sokoban.</b> SOLO reaches online RL's final accuracy (53.0% after 853 B200 hours) 2.1&times; faster, with no environment interaction.</figcaption>
-</figure>
-
-We believe that this result is due to Sokoban's long-horizon nature, where reward is scarce, making online RL slow to improve from a weak initial policy.
-Additionally, each online RL rollout on Sokoban takes up to 32 steps and an order of magnitude more tokens per rollout, while each SOLO task is a single step.
-
-### SOLO needs less supervision, and scales
-
-SOLO matches or beats reasoning distillation, which fine-tunes on the teacher's full reasoning traces, without ever seeing those traces: 34.6% vs. 20.9% on Terminal-Bench Lite, and a tie at 75.3% on Sokoban.
-
-We also trained a larger model (Qwen-3.5-27B) and a model from a different family (gpt-oss-20B). On Terminal-Bench 2.1, SOLO improves both at pass@1, pass@3, and pass@5:
+To demonstrate SOLO's scalability, we also trained a larger model (Qwen-3.5-27B) and a model from a different family and architecture (gpt-oss-20B). SOLO improves both on Terminal-Bench 2.1, and the larger model gains about as much as Qwen-3.5-9B does:
 
 <table class="solo-table">
   <thead>
@@ -187,29 +187,27 @@ We also trained a larger model (Qwen-3.5-27B) and a model from a different famil
     <tr class="ours"><td>&nbsp;&nbsp;+ SOLO</td><td>15.5 <span class="sub">(+2.5)</span></td><td>24.4 <span class="sub">(+4.5)</span></td><td>28.1 <span class="sub">(+5.6)</span></td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's improvements scale to larger models and different model families.</b> Qwen-3.5-27B gains +4.9 points in pass@1, comparable to Qwen-3.5-9B (22.7% &rarr; 27.4%, +4.7). The gain also carries over to gpt-oss-20B, a mixture-of-experts model from a different family that starts much lower.</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">SOLO's gains hold for a larger model and a different model family.</b> Parentheses show the gain over the base model in points.</p>
 
-### Evidence that SOLO learns how the environment works
+**Evidence that SOLO learns how the environment works.** If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
+{: .lead-in}
 
-If SOLO teaches the policy how its actions play out, the policy should reach its goal with fewer wasted actions. We compare the mean episode length of Qwen-3.5-9B after each kind of training.
-
-<figure class="solo-fig medium">
-  <img src="/assets/blog/solo/turns.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
-  <figcaption><b>SOLO solves tasks in fewer steps.</b> Mean moves per Sokoban game and steps per Terminal-Bench 2.1 task.</figcaption>
+<figure class="solo-fig">
+  <img src="/assets/blog/solo/turns_wide.png" alt="Bar charts of mean moves per Sokoban game and mean steps per Terminal-Bench 2.1 task for Qwen-3.5-9B, BC, BC + WM, and SOLO. SOLO is lowest on both.">
+  <figcaption><b>SOLO solves tasks in fewer steps.</b> Mean moves per Sokoban game and steps per Terminal-Bench 2.1 task (lower is better).</figcaption>
 </figure>
 
 On Sokoban, SOLO uses 46% fewer moves per game than the base model and 25&ndash;27% fewer than the BC baselines. On Terminal-Bench 2.1, SOLO uses 28% fewer steps than the base model, while BC and BC + WM more than double it (126% and 102% more steps).
 
-Failed episodes tend to run longer, so part of this gap comes from SOLO's higher success rate. But the BC baselines take *more* steps than the untrained model on Terminal-Bench 2.1 while solving *fewer* tasks: imitating the recorded trajectories leads to longer, less effective interactions, while SOLO learns to act more efficiently. The self-supervised reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
+We also find that the SSL reward also tracks downstream performance during training (Pearson $$r = 0.92$$ on WebShop), another sign that learning to solve these tasks also improves how the policy acts in the real environment.
 
 
 ## Discussion
 
-### Other self-supervised objectives
+**Other self-supervised objectives.** ELECTRA-inspired replacement detection is one of many self-supervised tasks that can be built from recorded trajectories. We also tried two others on Sokoban with the same RL setup: *jigsaw*,[^jigsaw] where the policy reorders a shuffled trajectory, and *next observation prediction*, where it predicts the observation that a few actions lead to.
+{: .lead-in}
 
-The ELECTRA-inspired replacement detection task we use for SOLO is one of a family of self-supervised tasks that could be built from a static trajectory dataset. We tried two other objectives on Sokoban. Specifically, the *jigsaw* objective shuffles the actions and observations in a trajectory, and the policy has to reason about and properly reorder them. On the other hand, we also tried *next observation prediction* where the policy is given an observation and a few actions and has to predict the observation they lead to. Both are trained the same way as SOLO, with an exact-match reward and the same RL setup.
-
-<table class="solo-table" style="max-width:440px;margin-left:auto;margin-right:auto;">
+<table class="solo-table">
   <thead>
     <tr><th>Self-supervised task</th><th>Easy Sokoban accuracy (%)</th></tr>
   </thead>
@@ -219,17 +217,14 @@ The ELECTRA-inspired replacement detection task we use for SOLO is one of a fami
     <tr class="ours"><td>Replacement detection (SOLO)</td><td>89.3</td></tr>
   </tbody>
 </table>
-<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Choice of self-supervised task.</b> All three tasks are built from the same Sokoban trajectories and evaluated on easy puzzles (1&ndash;2 boxes).</p>
+<p style="font-size:0.9rem;color:var(--global-text-color-light);margin-bottom:2rem;"><b style="color:var(--global-text-color)">Replacement detection works best.</b> All three use the same Sokoban trajectories; accuracy is on easy puzzles (1&ndash;2 boxes).</p>
 
-Replacement detection worked best by a wide margin. More broadly, SOLO opens up a large space of objectives. Any task that can be built from a trajectory and checked automatically can be trained with on-policy RL in the same way. We believe there is much room for future work exploring this space of objectives and which ones work best in different domains and under different conditions (e.g., trajectory length and size of the action space).
+Replacement detection worked best by a wide margin. It is also easy to verify in any domain, unlike next observation prediction. More broadly, any task that can be built from a trajectory and checked automatically can be trained in the same way. We believe there is much room for future work exploring which objectives work best across domains and conditions (e.g., trajectory length and action space size).
 
-### Looking forward: SOLO to directly learn from human interactions
+**Looking forward: SOLO to directly learn from human interactions.** Conversational agents are typically trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is complex and variable, and recent studies have found a large gap between how simulated and real users behave.[^simgap] Training against an imperfect simulator can also lead to reward hacking, where the agent learns to exploit it instead of helping real users.
+{: .lead-in}
 
-Conventionally, conversational agents are trained with online RL against an LLM-based user simulator.[^usersim] However, real user behavior is hard to capture in a model-based simulator. Recent studies comparing LLM-based simulators with real users have found a large gap between how the two behave.[^simgap] Furthermore, it's unlikely that any future simulator will perfectly capture real user behavior, given the complexity and variability of human interaction.
-
-Training against such imperfect simulators can lead to reward hacking, where the agent learns to exploit the simulator instead of helping real users. In contrast, SOLO learns directly from logged interactions, without a simulator.
-
-In ongoing work, we explore whether SOLO can enable learning directly from real user interactions, bypassing the need to build or train against a user simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
+In ongoing work, we explore whether SOLO can instead learn directly from logged interactions with real users, without building or training against a simulator. This could be especially useful for organizations that already log user interactions with their deployed agents.
 
 [^envcost]: Maxwell Zeff. [Silicon Valley bets big on 'environments' to train AI agents](https://techcrunch.com/2025/09/16/silicon-valley-bets-big-on-environments-to-train-ai-agents/). TechCrunch, 2025 (reporting The Information); Jean-Stanislas Denain and Chris Barber. [An FAQ on reinforcement learning environments](https://epoch.ai/gradient-updates/state-of-rl-envs). Epoch AI, 2026.
 
@@ -237,15 +232,11 @@ In ongoing work, we explore whether SOLO can enable learning directly from real 
 
 [^rlrazor]: Idan Shenfeld, Jyothish Pari, and Pulkit Agrawal. [RL's Razor: Why Online Reinforcement Learning Forgets Less](https://arxiv.org/abs/2509.04259). ICLR 2026.
 
+[^jigsaw]: Mehdi Noroozi and Paolo Favaro. [Unsupervised Learning of Visual Representations by Solving Jigsaw Puzzles](https://arxiv.org/abs/1603.09246). ECCV 2016.
+
 [^usersim]: See, e.g., humans&. [Persimmon](https://persimmon.humansand.ai/blog). 2026.
 
 [^simgap]: Shuhaib Mehri, Philippe Laban, Sumuk Shashidhar, Marwa Abdulhai, Sergey Levine, Michel Galley, and Dilek Hakkani-Tür. [Measuring and Mitigating the Distributional Gap Between Real and Simulated User Behaviors](https://arxiv.org/abs/2605.07847). NeurIPS 2026; and Xuhui Zhou, Weiwei Sun, Qianou Ma, Yiqing Xie, Jiarui Liu, Weihua Du, Sean Welleck, Yiming Yang, Graham Neubig, Sherry Tongshuang Wu, and Maarten Sap. [Mind the Sim2Real Gap in User Simulation for Agentic Tasks](https://arxiv.org/abs/2603.11245). COLM 2026.
-
-## Takeaways
-
-- **SOLO can overcome the environment bottleneck.** Turning recording trajectories into self-supervised tasks provides a verifiable reward for policy improvement without building or running an environment.
-- **Reasoning about dynamics generalizes better than imitation.** We find SOLO's largest gains are on harder tasks, new tasks, and new environments, exactly where behavior cloning breaks.
-- **SOLO composes with online RL.** When an environment exists, SOLO can serve as a strong initialization for online RL, and in some settings (especially those with longer horizons and sparse rewards) can potentially learn more efficiently than online RL alone.
 
 ## Citation
 
