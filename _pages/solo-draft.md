@@ -86,11 +86,7 @@ $$
 
 In practice, we also add a small format reward in some domains. Any on-policy RL algorithm can be used to optimize this reward.
 
-A few properties follow from this design:
-
-- **No teacher reasoning needed.** SOLO uses only actions and observations, so trajectories from humans or from proprietary models that hide their reasoning work as-is.
-- **Single-step training.** Each task requires only a single textual response, so no long multi-step rollouts are required during training. Avoiding expensive multi-step rollouts reduces computational cost and simplifies training.
-- **No extra data generation.** Replacements come from the trajectory itself, without additional LLM-generation, prompt-engineering, or filtering pipeline.
+This design has three practical benefits: (1) it needs **no teacher reasoning**, so trajectories from humans or proprietary models work as-is; (2) training is **single-step**, which avoids costly multi-step rollouts; and (3) it needs **no extra data generation**, since replacements come from the recorded trajectories themselves.
 
 ## Setup
 
