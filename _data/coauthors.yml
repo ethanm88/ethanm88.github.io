@@ -8,6 +8,8 @@
 "chen":
   - firstname: ["Yang", "Y."]
     url: https://edchengg.github.io/
+  - firstname: ["Yiran", "Y."]
+    url: https://cei.pratt.duke.edu/people/yiran-chen
 "hays":
   - firstname: ["James", "J."]
     url: https://faculty.cc.gatech.edu/~hays/
@@ -58,3 +60,39 @@
 "russell":
   - firstname: ["Stuart", "S."]
     url: https://people.eecs.berkeley.edu/~russell/
+"cheng":
+  - firstname: ["Yuhan", "Y."]
+    url: https://chengyh23.github.io/
+"sun":
+  - firstname: ["Jingwei", "J."]
+    url: https://jingwei-sun.com/
+"li":
+  - firstname: ["Hai", "H."]
+    url: https://cei.pratt.duke.edu/people/hai-helen-li
+"belakaria":
+  - firstname: ["Syrine", "S."]
+    url: https://www.sbelakaria.com/
+"neville":
+  - firstname: ["Jennifer", "J."]
+    url: https://jenneville.github.io/
+"tack":
+  - firstname: ["Jihoon", "J."]
+    url: https://jihoontack.github.io/
+"raghavendra":
+  - firstname: ["Mohit", "M."]
+    url: https://mohit-raghavendra.github.io/
+"park":
+  - firstname: ["Jungsoo", "J."]
+    url: https://jjumssu.github.io/
+"chae":
+  - firstname: ["Hyungjoo", "H."]
+    url: https://hyungjoo-homepage.netlify.app/
+"deyoung":
+  - firstname: ["Jay", "J."]
+    url: https://jayded.github.io/
+"kishore":
+  - firstname: ["Varsha", "V."]
+    url: https://varshakishore.github.io/
+"stanovsky":
+  - firstname: ["Gabriel", "G."]
+    url: https://gabrielstanovsky.github.io/
