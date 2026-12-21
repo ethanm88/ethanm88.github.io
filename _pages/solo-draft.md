@@ -46,7 +46,7 @@ _styles: >
 <div class="solo-byline">
   <span class="authors"><b>Ethan Mendes</b>, Syrine Belakaria, Alan Ritter, Jennifer Neville, Jihoon Tack</span><br>
   Microsoft Research &middot; Georgia Institute of Technology<br>
-  ~9 min read
+  <a href="https://arxiv.org/abs/2612.31328">Paper</a> &middot; ~9 min read
 </div>
 
 <figure class="solo-fig">
@@ -241,10 +241,13 @@ In ongoing work, we explore whether SOLO can instead learn directly from logged 
 ## Citation
 
 ```bibtex
-@article{mendes2026solo,
-  title  = {SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions},
-  author = {Mendes, Ethan and Belakaria, Syrine and Ritter, Alan and
-            Neville, Jennifer and Tack, Jihoon},
-  year   = {2026}
+@misc{mendes2026soloselfsupervisedonpolicyrl,
+      title={SOLO: Self-Supervised On-Policy RL from Offline Agent Interactions}, 
+      author={Ethan Mendes and Syrine Belakaria and Alan Ritter and Jennifer Neville and Jihoon Tack},
+      year={2026},
+      eprint={2612.31328},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.31328}, 
 }
 ```
